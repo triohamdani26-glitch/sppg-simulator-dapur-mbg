@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <title>SPPG 3D PBR Asset Studio</title>
+  <title>SPPG 3D PBR + Ink-Outline Asset Studio</title>
   <style>
     html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }
     canvas { display: block; }
@@ -29,7 +29,7 @@ const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserv
 renderer.setPixelRatio(1);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.08;
+renderer.toneMappingExposure = 1.04;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
@@ -37,39 +37,175 @@ document.body.appendChild(renderer.domElement);
 const pmrem = new THREE.PMREMGenerator(renderer);
 const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 const mats = createMaterials();
+const normalMat = new THREE.MeshNormalMaterial();
+
+/**
+ * GLSL Post-Process Shader:
+ * Combines PBR Color Pass + World-Normal & Depth Edge Detection to draw crisp
+ * hand-inked architectural outlines (#29201a) + subtle crevice AO + warm sunlit grading
+ * matching concept_sppg_cutaway.jpg!
+ */
+const postScene = new THREE.Scene();
+const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+const postMat = new THREE.ShaderMaterial({
+  transparent: true,
+  uniforms: {
+    tColor: { value: null },
+    tNormal: { value: null },
+    tDepth: { value: null },
+    uRes: { value: new THREE.Vector2(512, 512) },
+    uOutlineStrength: { value: 0.74 },
+  },
+  vertexShader: `
+    varying vec2 vUv;
+    void main() {
+      vUv = uv;
+      gl_Position = vec4(position.xy, 0.0, 1.0);
+    }
+  `,
+  fragmentShader: `
+    uniform sampler2D tColor;
+    uniform sampler2D tNormal;
+    uniform sampler2D tDepth;
+    uniform vec2 uRes;
+    uniform float uOutlineStrength;
+    varying vec2 vUv;
+
+    void main() {
+      vec4 base = texture2D(tColor, vUv);
+      vec2 px = 1.0 / uRes;
+
+      // Sample 4-neighbor normals, depth, and alpha for crisp silhouettes + inner creases
+      vec3 nC = texture2D(tNormal, vUv).rgb;
+      vec3 nL = texture2D(tNormal, vUv + vec2(-px.x, 0.0)).rgb;
+      vec3 nR = texture2D(tNormal, vUv + vec2( px.x, 0.0)).rgb;
+      vec3 nT = texture2D(tNormal, vUv + vec2(0.0,  px.y)).rgb;
+      vec3 nB = texture2D(tNormal, vUv + vec2(0.0, -px.y)).rgb;
+
+      float dC = texture2D(tDepth, vUv).r;
+      float dL = texture2D(tDepth, vUv + vec2(-px.x, 0.0)).r;
+      float dR = texture2D(tDepth, vUv + vec2( px.x, 0.0)).r;
+      float dT = texture2D(tDepth, vUv + vec2(0.0,  px.y)).r;
+      float dB = texture2D(tDepth, vUv + vec2(0.0, -px.y)).r;
+
+      float aL = texture2D(tColor, vUv + vec2(-px.x, 0.0)).a;
+      float aR = texture2D(tColor, vUv + vec2( px.x, 0.0)).a;
+      float aT = texture2D(tColor, vUv + vec2(0.0,  px.y)).a;
+      float aB = texture2D(tColor, vUv + vec2(0.0, -px.y)).a;
+
+      float nDiff = length(nC - nL) + length(nC - nR) + length(nC - nT) + length(nC - nB);
+      float dDiff = abs(dC - dL) + abs(dC - dR) + abs(dC - dT) + abs(dC - dB);
+
+      // Crevice AO: darken concave corners subtly
+      float ao = clamp(1.0 - smoothstep(0.08, 0.65, nDiff) * 0.22, 0.78, 1.0);
+
+      // Outer silhouette ink border around opaque object (not ground shadow alpha < 0.45)
+      float isSolid = step(0.55, base.a);
+      float neighborSolid = max(max(step(0.55, aL), step(0.55, aR)), max(step(0.55, aT), step(0.55, aB)));
+      float outerEdge = (1.0 - isSolid) * neighborSolid;
+
+      float innerEdge = isSolid * clamp(
+        smoothstep(0.28, 0.72, nDiff) * 0.72 + smoothstep(0.0045, 0.016, dDiff) * 0.95,
+        0.0,
+        1.0
+      );
+
+      // Warm sepia-charcoal architectural ink color (#281f1a)
+      vec3 inkColor = vec3(0.16, 0.125, 0.105);
+
+      // Subtle warm sunlight color grade + contrast boost
+      vec3 col = base.rgb * ao;
+      col = pow(max(col, vec3(0.0)), vec3(1.04));
+      col *= vec3(1.03, 1.005, 0.96);
+
+      col = mix(col, inkColor, innerEdge * uOutlineStrength);
+
+      // Composite crisp outer contour (skip on seamless terrain/road tiles where outlineStrength < 0.25)
+      float borderMask = outerEdge * step(0.25, uOutlineStrength);
+      float outAlpha = max(base.a, borderMask * 0.88);
+      vec3 outRgb = borderMask > 0.5 ? mix(base.rgb, inkColor, 0.88) : col;
+
+      gl_FragColor = vec4(outRgb, outAlpha);
+    }
+  `,
+});
+const postQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), postMat);
+postScene.add(postQuad);
+
+function renderWithInkAndAO(scene, cam, w, h, outlineStrength = 0.72) {
+  renderer.setSize(w, h, false);
+
+  const colorRT = new THREE.WebGLRenderTarget(w, h, { samples: 4 });
+  colorRT.depthTexture = new THREE.DepthTexture(w, h);
+  colorRT.depthTexture.type = THREE.UnsignedIntType;
+
+  const normalRT = new THREE.WebGLRenderTarget(w, h, { samples: 4 });
+
+  // Pass 1: PBR Color + Depth
+  renderer.setRenderTarget(colorRT);
+  renderer.clear();
+  renderer.render(scene, cam);
+
+  // Pass 2: Normals (hide shadow catcher plane so it doesn't interfere with normals/depth)
+  const shadowPlane = scene.getObjectByName('__shadow_catcher__');
+  if (shadowPlane) shadowPlane.visible = false;
+  const savedBg = scene.background;
+  scene.background = null;
+  scene.overrideMaterial = normalMat;
+  renderer.setRenderTarget(normalRT);
+  renderer.clear();
+  renderer.render(scene, cam);
+  scene.overrideMaterial = null;
+  scene.background = savedBg;
+  if (shadowPlane) shadowPlane.visible = true;
+
+  // Pass 3: Ink + Crevice AO composite to screen canvas
+  postMat.uniforms.tColor.value = colorRT.texture;
+  postMat.uniforms.tNormal.value = normalRT.texture;
+  postMat.uniforms.tDepth.value = colorRT.depthTexture;
+  postMat.uniforms.uRes.value.set(w, h);
+  postMat.uniforms.uOutlineStrength.value = outlineStrength;
+
+  renderer.setRenderTarget(null);
+  renderer.clear();
+  renderer.render(postScene, postCam);
+
+  colorRT.dispose();
+  normalRT.dispose();
+}
 
 function makeStudioScene(bgColor = null) {
   const scene = new THREE.Scene();
   scene.environment = envTex;
   if (bgColor !== null) scene.background = new THREE.Color(bgColor);
 
-  // Warm Indonesian morning sunlight from top-left (consistent across ALL assets)
-  const hemi = new THREE.HemisphereLight('#cfe8ff', '#9c8668', 1.15);
+  // Warm Indonesian morning sun from top-left + rich sky/ground bounce
+  const hemi = new THREE.HemisphereLight('#d6ecff', '#8f7254', 1.1);
   scene.add(hemi);
 
-  const sun = new THREE.DirectionalLight('#fff2d6', 2.45);
-  sun.position.set(-8, 16, 10);
+  const sun = new THREE.DirectionalLight('#ffefd1', 2.55);
+  sun.position.set(-9, 17, 11);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.camera.near = 1;
-  sun.shadow.camera.far = 45;
-  sun.shadow.camera.left = -12;
-  sun.shadow.camera.right = 12;
-  sun.shadow.camera.top = 12;
-  sun.shadow.camera.bottom = -12;
-  sun.shadow.bias = -0.0005;
-  sun.shadow.radius = 3.5;
+  sun.shadow.camera.far = 50;
+  sun.shadow.camera.left = -14;
+  sun.shadow.camera.right = 14;
+  sun.shadow.camera.top = 14;
+  sun.shadow.camera.bottom = -14;
+  sun.shadow.bias = -0.0004;
+  sun.shadow.radius = 3.0;
   scene.add(sun);
 
-  const rim = new THREE.DirectionalLight('#b4e0ff', 0.6);
-  rim.position.set(10, 7, -8);
+  const rim = new THREE.DirectionalLight('#9ed2ff', 0.65);
+  rim.position.set(11, 6, -9);
   scene.add(rim);
 
-  // Baked soft ground shadow catcher plane
   const shadowPlane = new THREE.Mesh(
-    new THREE.PlaneGeometry(40, 40),
-    new THREE.ShadowMaterial({ opacity: 0.32 })
+    new THREE.PlaneGeometry(46, 46),
+    new THREE.ShadowMaterial({ opacity: 0.34 })
   );
+  shadowPlane.name = '__shadow_catcher__';
   shadowPlane.rotation.x = -Math.PI / 2;
   shadowPlane.position.y = 0.001;
   shadowPlane.receiveShadow = true;
@@ -78,21 +214,18 @@ function makeStudioScene(bgColor = null) {
   return scene;
 }
 
-function fitOrthographicCamera(object, width, height, padding = 1.16, elevFactor = 0.8165, lookOffsetY = 0) {
+function fitOrthographicCamera(object, width, height, padding = 1.14, elevFactor = 0.8165) {
   const box = new THREE.Box3().setFromObject(object);
   const center = new THREE.Vector3();
   box.getCenter(center);
-  center.y += lookOffsetY;
 
   const aspect = width / height;
-  // Exact 2:1 dimetric / orthographic isometric camera direction
   const dir = new THREE.Vector3(1, elevFactor, 1).normalize();
   const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
-  cam.position.copy(center).addScaledVector(dir, 26);
+  cam.position.copy(center).addScaledVector(dir, 28);
   cam.lookAt(center);
   cam.updateMatrixWorld();
 
-  // Project all 8 bbox corners into camera space to auto-frame tightly & consistently!
   const corners = [];
   for (let x of [box.min.x, box.max.x]) {
     for (let y of [box.min.y, box.max.y]) {
@@ -110,72 +243,47 @@ function fitOrthographicCamera(object, width, height, padding = 1.16, elevFactor
   const spanH = (maxY - minY) * padding;
   let halfW = spanW / 2;
   let halfH = spanH / 2;
-  if (halfW / halfH < aspect) {
-    halfW = halfH * aspect;
-  } else {
-    halfH = halfW / aspect;
-  }
-  cam.left = -halfW;
-  cam.right = halfW;
-  cam.top = halfH;
-  cam.bottom = -halfH;
+  if (halfW / halfH < aspect) halfW = halfH * aspect;
+  else halfH = halfW / aspect;
+
+  cam.left = -halfW; cam.right = halfW;
+  cam.top = halfH; cam.bottom = -halfH;
   cam.updateProjectionMatrix();
   return cam;
 }
 
-// Build panoramic 3D Main Menu Diorama!
 function buildMenuDiorama() {
   const g = new THREE.Group();
-  // Lush green terrain island
-  const ground = new THREE.Mesh(new THREE.BoxGeometry(28, 0.4, 24), mats.grass);
+  const ground = new THREE.Mesh(new THREE.BoxGeometry(30, 0.4, 26), mats.grass);
   ground.position.set(0, -0.2, 0);
   ground.receiveShadow = true;
   g.add(ground);
-  // Main asphalt road cutting through
-  const road = new THREE.Mesh(new THREE.BoxGeometry(28, 0.08, 2.8), mats.asphalt);
-  road.position.set(0, 0.04, 4.6);
+  const road = new THREE.Mesh(new THREE.BoxGeometry(30, 0.08, 3.0), mats.asphalt);
+  road.position.set(0, 0.04, 4.7);
   road.receiveShadow = true;
   g.add(road);
-  for (let x = -11; x <= 11; x += 2.6) {
+  for (let x = -12; x <= 12; x += 2.6) {
     const dash = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.09, 0.14), mats.mbgWhite);
-    dash.position.set(x, 0.045, 4.6);
+    dash.position.set(x, 0.045, 4.7);
     g.add(dash);
   }
-  // SPPG Centerpiece
   const sppg = Env.buildSppgCutawayBuilding(mats);
   sppg.position.set(-2.5, 0, -2.5);
-  sppg.scale.setScalar(0.88);
+  sppg.scale.setScalar(0.86);
   g.add(sppg);
-  // Equip inside SPPG
+
   const kompor = Obj.buildKomporIndustri(mats); kompor.position.set(-5.0, 0.25, -4.4); kompor.scale.setScalar(0.85); g.add(kompor);
   const meja = Obj.buildMejaStainless(mats); meja.position.set(-4.8, 0.25, -0.6); meja.scale.setScalar(0.85); g.add(meja);
   const rak = Obj.buildRakGudang(mats); rak.position.set(-0.2, 0.25, -4.5); rak.scale.setScalar(0.85); g.add(rak);
-  // School on right
-  const school = Env.buildSekolahIndonesia(mats);
-  school.position.set(7.2, 0, -2.2);
-  school.scale.setScalar(0.88);
-  g.add(school);
-  // Traditional Market bottom-left
-  const pasar = Env.buildPasarTradisional(mats);
-  pasar.position.set(-6.5, 0, 8.8);
-  pasar.scale.setScalar(0.82);
-  g.add(pasar);
-  // Farm bottom-right
-  const farm = Env.buildPeternakanKebun(mats);
-  farm.position.set(5.2, 0, 8.8);
-  farm.scale.setScalar(0.82);
-  g.add(farm);
-  // MBG Van & Supplier Truck on road!
-  const van = Obj.buildMobilMBG(mats, 0);
-  van.position.set(1.2, 0.08, 4.1);
-  van.scale.setScalar(0.95);
-  g.add(van);
-  const truck = Obj.buildKendaraanPemasok(mats, Math.PI);
-  truck.position.set(-5.8, 0.08, 5.1);
-  truck.scale.setScalar(0.92);
-  g.add(truck);
-  // Trees framing edges
-  const treeCoords = [[-10.5, -5.5], [-10.2, 0.5], [11.2, 1.5], [0.2, 8.4], [-1.8, -8.2], [6.5, -7.8]];
+
+  const school = Env.buildSekolahIndonesia(mats); school.position.set(7.4, 0, -2.2); school.scale.setScalar(0.88); g.add(school);
+  const pasar = Env.buildPasarTradisional(mats); pasar.position.set(-6.5, 0, 8.9); pasar.scale.setScalar(0.82); g.add(pasar);
+  const farm = Env.buildPeternakanKebun(mats); farm.position.set(5.4, 0, 8.9); farm.scale.setScalar(0.82); g.add(farm);
+
+  const van = Obj.buildMobilMBG(mats, 0); van.position.set(1.2, 0.08, 4.1); van.scale.setScalar(0.95); g.add(van);
+  const truck = Obj.buildKendaraanPemasok(mats, Math.PI); truck.position.set(-5.8, 0.08, 5.2); truck.scale.setScalar(0.92); g.add(truck);
+
+  const treeCoords = [[-10.5, -5.5], [-10.2, 0.5], [11.4, 1.5], [0.2, 8.6], [-1.8, -8.2], [6.5, -7.8]];
   treeCoords.forEach(([tx, tz], idx) => {
     const t = idx % 2 === 0 ? Env.buildMangoTree(mats, 1.25) : Env.buildBananaTree(mats, 1.25);
     t.position.set(tx, 0, tz);
@@ -185,49 +293,45 @@ function buildMenuDiorama() {
 }
 
 const ASSET_REGISTRY = {
-  // Environment
-  'environment/sppg_building_cutaway': { w: 1024, h: 768, pad: 1.08, build: () => Env.buildSppgCutawayBuilding(mats) },
-  'environment/room_dapur_utama': { w: 768, h: 512, pad: 1.12, build: () => Env.buildRoomDapurUtama(mats) },
-  'environment/room_gudang_pangan': { w: 768, h: 512, pad: 1.12, build: () => Env.buildRoomGudang(mats) },
-  'environment/room_pemorsian': { w: 768, h: 512, pad: 1.12, build: () => Env.buildRoomPemorsian(mats) },
-  'environment/room_pencucian': { w: 768, h: 512, pad: 1.12, build: () => Env.buildRoomPencucian(mats) },
-  'environment/room_kantor_pengelola': { w: 768, h: 512, pad: 1.12, build: () => Env.buildRoomKantor(mats) },
-  'environment/building_pasar_tradisional': { w: 768, h: 640, pad: 1.1, build: () => Env.buildPasarTradisional(mats) },
-  'environment/building_sekolah_indonesia': { w: 896, h: 640, pad: 1.08, build: () => Env.buildSekolahIndonesia(mats) },
-  'environment/building_permukiman': { w: 768, h: 640, pad: 1.1, build: () => Env.buildPermukiman(mats) },
-  'environment/building_peternakan_kebun': { w: 768, h: 640, pad: 1.1, build: () => Env.buildPeternakanKebun(mats) },
-  'environment/tile_jalan_ne': { w: 512, h: 320, pad: 1.02, build: () => Env.buildRoadTile(mats, 'ne') },
-  'environment/tile_jalan_nw': { w: 512, h: 320, pad: 1.02, build: () => Env.buildRoadTile(mats, 'nw') },
-  'environment/tile_jalan_cross': { w: 512, h: 320, pad: 1.02, build: () => Env.buildRoadTile(mats, 'cross') },
-  'environment/tile_courtyard': { w: 512, h: 320, pad: 1.02, build: () => Env.buildRoadTile(mats, 'courtyard') },
-  'environment/prop_tree_banana': { w: 384, h: 448, pad: 1.15, build: () => Env.buildBananaTree(mats, 1.1) },
-  'environment/prop_tree_mango': { w: 384, h: 448, pad: 1.15, build: () => Env.buildMangoTree(mats, 1.1) },
+  'environment/sppg_building_cutaway': { w: 1280, h: 960, pad: 1.07, outline: 0.72, build: () => Env.buildSppgCutawayBuilding(mats) },
+  'environment/room_dapur_utama': { w: 768, h: 512, pad: 1.1, outline: 0.7, build: () => Env.buildRoomDapurUtama(mats) },
+  'environment/room_gudang_pangan': { w: 768, h: 512, pad: 1.1, outline: 0.7, build: () => Env.buildRoomGudang(mats) },
+  'environment/room_pemorsian': { w: 768, h: 512, pad: 1.1, outline: 0.7, build: () => Env.buildRoomPemorsian(mats) },
+  'environment/room_pencucian': { w: 768, h: 512, pad: 1.1, outline: 0.7, build: () => Env.buildRoomPencucian(mats) },
+  'environment/room_kantor_pengelola': { w: 768, h: 512, pad: 1.1, outline: 0.7, build: () => Env.buildRoomKantor(mats) },
+  'environment/building_pasar_tradisional': { w: 896, h: 720, pad: 1.08, outline: 0.72, build: () => Env.buildPasarTradisional(mats) },
+  'environment/building_sekolah_indonesia': { w: 960, h: 700, pad: 1.08, outline: 0.72, build: () => Env.buildSekolahIndonesia(mats) },
+  'environment/building_permukiman': { w: 896, h: 720, pad: 1.08, outline: 0.72, build: () => Env.buildPermukiman(mats) },
+  'environment/building_peternakan_kebun': { w: 896, h: 720, pad: 1.08, outline: 0.7, build: () => Env.buildPeternakanKebun(mats) },
+  'environment/tile_jalan_ne': { w: 512, h: 320, pad: 1.01, outline: 0.25, build: () => Env.buildRoadTile(mats, 'ne') },
+  'environment/tile_jalan_nw': { w: 512, h: 320, pad: 1.01, outline: 0.25, build: () => Env.buildRoadTile(mats, 'nw') },
+  'environment/tile_jalan_cross': { w: 512, h: 320, pad: 1.01, outline: 0.25, build: () => Env.buildRoadTile(mats, 'cross') },
+  'environment/tile_courtyard': { w: 512, h: 320, pad: 1.01, outline: 0.12, build: () => Env.buildRoadTile(mats, 'grass') },
+  'environment/prop_tree_banana': { w: 384, h: 448, pad: 1.14, outline: 0.65, build: () => Env.buildBananaTree(mats, 1.15) },
+  'environment/prop_tree_mango': { w: 384, h: 448, pad: 1.14, outline: 0.65, build: () => Env.buildMangoTree(mats, 1.15) },
 
-  // Objects & Equipment
-  'objects/equip_kompor_industri': { w: 448, h: 448, pad: 1.16, build: () => Obj.buildKomporIndustri(mats) },
-  'objects/equip_penanak_nasi': { w: 448, h: 448, pad: 1.16, build: () => Obj.buildPenanakNasi(mats) },
-  'objects/equip_meja_stainless': { w: 448, h: 448, pad: 1.16, build: () => Obj.buildMejaStainless(mats) },
-  'objects/equip_kulkas_freezer': { w: 448, h: 448, pad: 1.16, build: () => Obj.buildKulkasFreezer(mats) },
-  'objects/equip_troli': { w: 448, h: 448, pad: 1.16, build: () => Obj.buildTroli(mats) },
-  'objects/equip_rak_gudang': { w: 448, h: 448, pad: 1.16, build: () => Obj.buildRakGudang(mats) },
-  'objects/equip_bak_cuci': { w: 448, h: 448, pad: 1.16, build: () => Obj.buildBakCuci(mats) },
-  'objects/obj_ompreng_kosong': { w: 384, h: 384, pad: 1.22, build: () => Obj.buildOmpreng(mats, false) },
-  'objects/obj_ompreng_isi': { w: 384, h: 384, pad: 1.22, build: () => Obj.buildOmpreng(mats, true) },
-  'objects/obj_bahan_pangan': { w: 448, h: 448, pad: 1.18, build: () => Obj.buildBahanPangan(mats) },
-  'objects/obj_makanan_matang': { w: 448, h: 448, pad: 1.18, build: () => Obj.buildMakananMatang(mats) },
+  'objects/equip_kompor_industri': { w: 448, h: 448, pad: 1.15, outline: 0.78, build: () => Obj.buildKomporIndustri(mats) },
+  'objects/equip_penanak_nasi': { w: 448, h: 448, pad: 1.15, outline: 0.78, build: () => Obj.buildPenanakNasi(mats) },
+  'objects/equip_meja_stainless': { w: 448, h: 448, pad: 1.15, outline: 0.76, build: () => Obj.buildMejaStainless(mats) },
+  'objects/equip_kulkas_freezer': { w: 448, h: 448, pad: 1.15, outline: 0.78, build: () => Obj.buildKulkasFreezer(mats) },
+  'objects/equip_troli': { w: 448, h: 448, pad: 1.15, outline: 0.78, build: () => Obj.buildTroli(mats) },
+  'objects/equip_rak_gudang': { w: 448, h: 448, pad: 1.15, outline: 0.76, build: () => Obj.buildRakGudang(mats) },
+  'objects/equip_bak_cuci': { w: 448, h: 448, pad: 1.15, outline: 0.78, build: () => Obj.buildBakCuci(mats) },
+  'objects/obj_ompreng_kosong': { w: 384, h: 384, pad: 1.2, outline: 0.76, build: () => Obj.buildOmpreng(mats, false) },
+  'objects/obj_ompreng_isi': { w: 384, h: 384, pad: 1.2, outline: 0.76, build: () => Obj.buildOmpreng(mats, true) },
+  'objects/obj_bahan_pangan': { w: 448, h: 448, pad: 1.16, outline: 0.76, build: () => Obj.buildBahanPangan(mats) },
+  'objects/obj_makanan_matang': { w: 448, h: 448, pad: 1.16, outline: 0.76, build: () => Obj.buildMakananMatang(mats) },
 
-  // Vehicles (4 isometric directions!)
-  'objects/veh_mobil_mbg_se': { w: 512, h: 384, pad: 1.14, build: () => Obj.buildMobilMBG(mats, 0) },
-  'objects/veh_mobil_mbg_sw': { w: 512, h: 384, pad: 1.14, build: () => Obj.buildMobilMBG(mats, -Math.PI / 2) },
-  'objects/veh_mobil_mbg_nw': { w: 512, h: 384, pad: 1.14, build: () => Obj.buildMobilMBG(mats, Math.PI) },
-  'objects/veh_mobil_mbg_ne': { w: 512, h: 384, pad: 1.14, build: () => Obj.buildMobilMBG(mats, Math.PI / 2) },
-  'objects/veh_pemasok_se': { w: 512, h: 384, pad: 1.14, build: () => Obj.buildKendaraanPemasok(mats, 0) },
-  'objects/veh_pemasok_sw': { w: 512, h: 384, pad: 1.14, build: () => Obj.buildKendaraanPemasok(mats, -Math.PI / 2) },
-  'objects/veh_pemasok_nw': { w: 512, h: 384, pad: 1.14, build: () => Obj.buildKendaraanPemasok(mats, Math.PI) },
-  'objects/veh_pemasok_ne': { w: 512, h: 384, pad: 1.14, build: () => Obj.buildKendaraanPemasok(mats, Math.PI / 2) },
+  'objects/veh_mobil_mbg_se': { w: 512, h: 384, pad: 1.12, outline: 0.76, build: () => Obj.buildMobilMBG(mats, 0) },
+  'objects/veh_mobil_mbg_sw': { w: 512, h: 384, pad: 1.12, outline: 0.76, build: () => Obj.buildMobilMBG(mats, -Math.PI / 2) },
+  'objects/veh_mobil_mbg_nw': { w: 512, h: 384, pad: 1.12, outline: 0.76, build: () => Obj.buildMobilMBG(mats, Math.PI) },
+  'objects/veh_mobil_mbg_ne': { w: 512, h: 384, pad: 1.12, outline: 0.76, build: () => Obj.buildMobilMBG(mats, Math.PI / 2) },
+  'objects/veh_pemasok_se': { w: 512, h: 384, pad: 1.12, outline: 0.76, build: () => Obj.buildKendaraanPemasok(mats, 0) },
+  'objects/veh_pemasok_sw': { w: 512, h: 384, pad: 1.12, outline: 0.76, build: () => Obj.buildKendaraanPemasok(mats, -Math.PI / 2) },
+  'objects/veh_pemasok_nw': { w: 512, h: 384, pad: 1.12, outline: 0.76, build: () => Obj.buildKendaraanPemasok(mats, Math.PI) },
+  'objects/veh_pemasok_ne': { w: 512, h: 384, pad: 1.12, outline: 0.76, build: () => Obj.buildKendaraanPemasok(mats, Math.PI / 2) },
 
-  // Panoramic Main Menu 3D Backdrop
-  'ui/main_menu_bg': { w: 1280, h: 720, pad: 0.78, bg: '#87c5eb', build: () => buildMenuDiorama() },
+  'ui/main_menu_bg': { w: 1280, h: 720, pad: 0.78, outline: 0.62, bg: '#7bc0ea', build: () => buildMenuDiorama() },
 };
 
 window.__STUDIO__ = {
@@ -236,16 +340,14 @@ window.__STUDIO__ = {
 
   renderAsset(key) {
     const spec = ASSET_REGISTRY[key];
-    renderer.setSize(spec.w, spec.h, false);
     const scene = makeStudioScene(spec.bg ?? null);
     const obj = spec.build();
     scene.add(obj);
-    const cam = fitOrthographicCamera(obj, spec.w, spec.h, spec.pad || 1.14);
-    renderer.render(scene, cam);
+    const cam = fitOrthographicCamera(obj, spec.w, spec.h, spec.pad || 1.12);
+    renderWithInkAndAO(scene, cam, spec.w, spec.h, spec.outline ?? 0.72);
     return renderer.domElement.toDataURL('image/png');
   },
 
-  // Render 4-frame animation sprite sheet for a character (4 x 256x320 = 1024x320)
   renderCharacterSheet(charId) {
     const def = CHARACTER_DEFS.find((c) => c.id === charId);
     const fw = 256, fh = 320, frames = 4;
@@ -254,11 +356,9 @@ window.__STUDIO__ = {
     sheet.height = fh;
     const sctx = sheet.getContext('2d');
 
-    renderer.setSize(fw, fh, false);
-    // Use fixed orthographic bounds across all 4 frames so there is ZERO jitter!
-    const cam = new THREE.OrthographicCamera(-0.92, 0.92, 1.15, -1.15, 0.1, 60);
+    const cam = new THREE.OrthographicCamera(-0.88, 0.88, 1.1, -1.1, 0.1, 60);
     const dir = new THREE.Vector3(1, 0.72, 1).normalize();
-    const target = new THREE.Vector3(0, 0.92, 0);
+    const target = new THREE.Vector3(0, 0.94, 0);
     cam.position.copy(target).addScaledVector(dir, 14);
     cam.lookAt(target);
 
@@ -266,40 +366,38 @@ window.__STUDIO__ = {
       const scene = makeStudioScene(null);
       const model = buildCharacter(mats, def, f, Math.PI * 0.22);
       scene.add(model);
-      renderer.render(scene, cam);
+      renderWithInkAndAO(scene, cam, fw, fh, 0.82);
       sctx.drawImage(renderer.domElement, f * fw, 0);
     }
     return sheet.toDataURL('image/png');
   },
 
-  // Render bust portrait for UI dialogues & staff cards (384x384)
   renderCharacterPortrait(charId) {
     const def = CHARACTER_DEFS.find((c) => c.id === charId);
     const size = 384;
-    renderer.setSize(size, size, false);
     const scene = makeStudioScene(null);
-    const model = buildCharacter(mats, def, 0, Math.PI * 0.12);
+    const model = buildCharacter(mats, def, 0, Math.PI * 0.14);
     scene.add(model);
 
     const headY = (def.scale || 1.0) * 1.48;
-    const cam = new THREE.PerspectiveCamera(28, 1, 0.1, 40);
-    cam.position.set(0.42, headY + 0.08, 1.55);
-    cam.lookAt(0, headY - 0.04, 0);
-    renderer.render(scene, cam);
+    const cam = new THREE.PerspectiveCamera(26, 1, 0.1, 40);
+    cam.position.set(0.38, headY + 0.06, 1.48);
+    cam.lookAt(0, headY - 0.06, 0);
+    renderWithInkAndAO(scene, cam, size, size, 0.2);
 
-    // Composite onto warm stylized portrait medallion canvas
     const out = document.createElement('canvas');
     out.width = size; out.height = size;
     const ctx = out.getContext('2d');
-    const grad = ctx.createRadialGradient(size * 0.4, size * 0.3, 20, size * 0.5, size * 0.5, size * 0.65);
-    grad.addColorStop(0, '#38bdf8');
-    grad.addColorStop(0.55, def.bgPortrait || '#1e3a5f');
+    const grad = ctx.createRadialGradient(size * 0.35, size * 0.28, 24, size * 0.5, size * 0.5, size * 0.72);
+    grad.addColorStop(0, '#fef3c7');
+    grad.addColorStop(0.35, def.accent || '#38bdf8');
+    grad.addColorStop(0.85, def.bgPortrait || '#1e3a5f');
     grad.addColorStop(1, '#0b1320');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, size, size);
     ctx.drawImage(renderer.domElement, 0, 0);
-    // Subtle rim border
-    ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+    // Warm editorial frame border
+    ctx.strokeStyle = 'rgba(255,244,214,0.45)';
     ctx.lineWidth = 10;
     ctx.strokeRect(5, 5, size - 10, size - 10);
     return out.toDataURL('image/png');

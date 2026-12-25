@@ -18,10 +18,10 @@ OUT = ROOT / "public" / "assets"
 
 # Max dimensions for mobile optimization (crisp on 1080p/2400p Android phones, tiny RAM footprint)
 RESIZE_RULES = {
-    "environment/sppg_building_cutaway": (768, 576),
-    "environment/room_": (512, 342),
-    "environment/building_": (512, 426),
-    "environment/tile_": (256, 160),
+    "environment/sppg_building_cutaway": (1024, 768),
+    "environment/room_": (576, 384),
+    "environment/building_": (640, 512),
+    "environment/tile_": (320, 200),
     "environment/prop_": (256, 298),
     "objects/equip_": (256, 256),
     "objects/obj_": (224, 224),

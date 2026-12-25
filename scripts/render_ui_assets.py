@@ -285,10 +285,19 @@ def generate_logo_and_brand():
     idraw.text((512, 856), "SPPG SIMULATOR", fill=(56, 189, 248), font=get_font(34, True), anchor="mm")
     icon.save(UI_DIR / "app_icon.png")
 
-    # 3. Loading Screen (1280x720) — Uses our high-craft concept_sppg_cutaway.jpg!
+    # 3. Loading Screen & Main Menu Hero Backdrop (1280x720) using concept_sppg_cutaway.jpg!
     concept_path = MASTER / "concept" / "concept_sppg_cutaway.jpg"
     if concept_path.exists():
-        bg = Image.open(concept_path).convert("RGBA").resize((1280, 720), Image.Resampling.LANCZOS)
+        hero = Image.open(concept_path).convert("RGBA").resize((1280, 720), Image.Resampling.LANCZOS)
+        # Save clean text-free warm hero backdrop for Main Menu!
+        menu_ov = Image.new("RGBA", (1280, 720), (0, 0, 0, 0))
+        md = ImageDraw.Draw(menu_ov)
+        for y in range(0, 720):
+            # gentle warm cinematic edge vignette
+            edge = abs((y - 360) / 360.0) ** 2
+            md.line([(0, y), (1280, y)], fill=(12, 20, 34, int(edge * 110)))
+        Image.alpha_composite(hero, menu_ov).convert("RGB").save(UI_DIR / "main_menu_bg.png")
+        bg = hero.copy()
     else:
         bg = Image.open(UI_DIR / "main_menu_bg.png").convert("RGBA").resize((1280, 720), Image.Resampling.LANCZOS)
     # Cinematic bottom vignette for crisp loading bar readability

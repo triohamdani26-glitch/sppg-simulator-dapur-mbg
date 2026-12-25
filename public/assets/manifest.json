@@ -4,8 +4,8 @@
   "disclaimer": "Simulasi fiktif yang terinspirasi program MBG, bukan aplikasi resmi pemerintah.",
   "summary": {
     "totalAssets": 101,
-    "masterSizeMB": 9.11,
-    "mobileOptimizedSizeMB": 1.22,
+    "masterSizeMB": 12.61,
+    "mobileOptimizedSizeMB": 1.8,
     "format": "WebP (RGBA/RGB)",
     "atlas": {
       "atlasImage": "assets/atlases/sppg_objects.webp",
@@ -15,7 +15,7 @@
         2048,
         1040
       ],
-      "bytes": 153312
+      "bytes": 190534
     }
   },
   "assets": [
@@ -30,7 +30,7 @@
       "frames": 4,
       "frameWidth": 128,
       "frameHeight": 160,
-      "bytes": 13694
+      "bytes": 14966
     },
     {
       "id": "char_akuntan_sheet",
@@ -43,7 +43,7 @@
       "frames": 4,
       "frameWidth": 128,
       "frameHeight": 160,
-      "bytes": 14252
+      "bytes": 14308
     },
     {
       "id": "char_guru_sheet",
@@ -56,7 +56,7 @@
       "frames": 4,
       "frameWidth": 128,
       "frameHeight": 160,
-      "bytes": 14016
+      "bytes": 15242
     },
     {
       "id": "char_juru_masak_sheet",
@@ -69,7 +69,7 @@
       "frames": 4,
       "frameWidth": 128,
       "frameHeight": 160,
-      "bytes": 15144
+      "bytes": 17246
     },
     {
       "id": "char_kepala_sppg_sheet",
@@ -82,7 +82,7 @@
       "frames": 4,
       "frameWidth": 128,
       "frameHeight": 160,
-      "bytes": 14914
+      "bytes": 14178
     },
     {
       "id": "char_kurir_sheet",
@@ -95,7 +95,7 @@
       "frames": 4,
       "frameWidth": 128,
       "frameHeight": 160,
-      "bytes": 15146
+      "bytes": 15698
     },
     {
       "id": "char_pedagang_sheet",
@@ -108,7 +108,7 @@
       "frames": 4,
       "frameWidth": 128,
       "frameHeight": 160,
-      "bytes": 15440
+      "bytes": 15910
     },
     {
       "id": "char_petani_sheet",
@@ -121,7 +121,7 @@
       "frames": 4,
       "frameWidth": 128,
       "frameHeight": 160,
-      "bytes": 17514
+      "bytes": 18796
     },
     {
       "id": "char_petugas_pemorsian_sheet",
@@ -134,7 +134,7 @@
       "frames": 4,
       "frameWidth": 128,
       "frameHeight": 160,
-      "bytes": 14756
+      "bytes": 16854
     },
     {
       "id": "char_petugas_pencucian_sheet",
@@ -147,7 +147,7 @@
       "frames": 4,
       "frameWidth": 128,
       "frameHeight": 160,
-      "bytes": 14968
+      "bytes": 15972
     },
     {
       "id": "char_siswa_sheet",
@@ -160,7 +160,7 @@
       "frames": 4,
       "frameWidth": 128,
       "frameHeight": 160,
-      "bytes": 11720
+      "bytes": 13148
     },
     {
       "id": "char_sopir_sheet",
@@ -173,7 +173,7 @@
       "frames": 4,
       "frameWidth": 128,
       "frameHeight": 160,
-      "bytes": 15524
+      "bytes": 15428
     },
     {
       "id": "building_pasar_tradisional",
@@ -181,12 +181,12 @@
       "category": "environment",
       "path": "assets/environment/building_pasar_tradisional.webp",
       "masterPath": "assets_master/environment/building_pasar_tradisional.png",
-      "width": 512,
-      "height": 426,
+      "width": 640,
+      "height": 512,
       "frames": 1,
-      "frameWidth": 512,
-      "frameHeight": 426,
-      "bytes": 23328
+      "frameWidth": 640,
+      "frameHeight": 512,
+      "bytes": 51522
     },
     {
       "id": "building_permukiman",
@@ -194,12 +194,12 @@
       "category": "environment",
       "path": "assets/environment/building_permukiman.webp",
       "masterPath": "assets_master/environment/building_permukiman.png",
-      "width": 512,
-      "height": 426,
+      "width": 640,
+      "height": 512,
       "frames": 1,
-      "frameWidth": 512,
-      "frameHeight": 426,
-      "bytes": 14070
+      "frameWidth": 640,
+      "frameHeight": 512,
+      "bytes": 29926
     },
     {
       "id": "building_peternakan_kebun",
@@ -207,12 +207,12 @@
       "category": "environment",
       "path": "assets/environment/building_peternakan_kebun.webp",
       "masterPath": "assets_master/environment/building_peternakan_kebun.png",
-      "width": 512,
-      "height": 426,
+      "width": 640,
+      "height": 512,
       "frames": 1,
-      "frameWidth": 512,
-      "frameHeight": 426,
-      "bytes": 22882
+      "frameWidth": 640,
+      "frameHeight": 512,
+      "bytes": 42654
     },
     {
       "id": "building_sekolah_indonesia",
@@ -220,12 +220,12 @@
       "category": "environment",
       "path": "assets/environment/building_sekolah_indonesia.webp",
       "masterPath": "assets_master/environment/building_sekolah_indonesia.png",
-      "width": 512,
-      "height": 426,
+      "width": 640,
+      "height": 512,
       "frames": 1,
-      "frameWidth": 512,
-      "frameHeight": 426,
-      "bytes": 20310
+      "frameWidth": 640,
+      "frameHeight": 512,
+      "bytes": 45698
     },
     {
       "id": "prop_tree_banana",
@@ -238,7 +238,7 @@
       "frames": 1,
       "frameWidth": 256,
       "frameHeight": 298,
-      "bytes": 10240
+      "bytes": 12590
     },
     {
       "id": "prop_tree_mango",
@@ -251,7 +251,7 @@
       "frames": 1,
       "frameWidth": 256,
       "frameHeight": 298,
-      "bytes": 7152
+      "bytes": 7828
     },
     {
       "id": "room_dapur_utama",
@@ -259,12 +259,12 @@
       "category": "environment",
       "path": "assets/environment/room_dapur_utama.webp",
       "masterPath": "assets_master/environment/room_dapur_utama.png",
-      "width": 512,
-      "height": 342,
+      "width": 576,
+      "height": 384,
       "frames": 1,
-      "frameWidth": 512,
-      "frameHeight": 342,
-      "bytes": 9858
+      "frameWidth": 576,
+      "frameHeight": 384,
+      "bytes": 28108
     },
     {
       "id": "room_gudang_pangan",
@@ -272,12 +272,12 @@
       "category": "environment",
       "path": "assets/environment/room_gudang_pangan.webp",
       "masterPath": "assets_master/environment/room_gudang_pangan.png",
-      "width": 512,
-      "height": 342,
+      "width": 576,
+      "height": 384,
       "frames": 1,
-      "frameWidth": 512,
-      "frameHeight": 342,
-      "bytes": 10564
+      "frameWidth": 576,
+      "frameHeight": 384,
+      "bytes": 32488
     },
     {
       "id": "room_kantor_pengelola",
@@ -285,12 +285,12 @@
       "category": "environment",
       "path": "assets/environment/room_kantor_pengelola.webp",
       "masterPath": "assets_master/environment/room_kantor_pengelola.png",
-      "width": 512,
-      "height": 342,
+      "width": 576,
+      "height": 384,
       "frames": 1,
-      "frameWidth": 512,
-      "frameHeight": 342,
-      "bytes": 12832
+      "frameWidth": 576,
+      "frameHeight": 384,
+      "bytes": 24792
     },
     {
       "id": "room_pemorsian",
@@ -298,12 +298,12 @@
       "category": "environment",
       "path": "assets/environment/room_pemorsian.webp",
       "masterPath": "assets_master/environment/room_pemorsian.png",
-      "width": 512,
-      "height": 342,
+      "width": 576,
+      "height": 384,
       "frames": 1,
-      "frameWidth": 512,
-      "frameHeight": 342,
-      "bytes": 10974
+      "frameWidth": 576,
+      "frameHeight": 384,
+      "bytes": 30022
     },
     {
       "id": "room_pencucian",
@@ -311,12 +311,12 @@
       "category": "environment",
       "path": "assets/environment/room_pencucian.webp",
       "masterPath": "assets_master/environment/room_pencucian.png",
-      "width": 512,
-      "height": 342,
+      "width": 576,
+      "height": 384,
       "frames": 1,
-      "frameWidth": 512,
-      "frameHeight": 342,
-      "bytes": 12254
+      "frameWidth": 576,
+      "frameHeight": 384,
+      "bytes": 28830
     },
     {
       "id": "sppg_building_cutaway",
@@ -324,12 +324,12 @@
       "category": "environment",
       "path": "assets/environment/sppg_building_cutaway.webp",
       "masterPath": "assets_master/environment/sppg_building_cutaway.png",
-      "width": 768,
-      "height": 576,
+      "width": 1024,
+      "height": 768,
       "frames": 1,
-      "frameWidth": 768,
-      "frameHeight": 576,
-      "bytes": 34610
+      "frameWidth": 1024,
+      "frameHeight": 768,
+      "bytes": 122452
     },
     {
       "id": "tile_courtyard",
@@ -337,12 +337,12 @@
       "category": "environment",
       "path": "assets/environment/tile_courtyard.webp",
       "masterPath": "assets_master/environment/tile_courtyard.png",
-      "width": 256,
-      "height": 160,
+      "width": 320,
+      "height": 200,
       "frames": 1,
-      "frameWidth": 256,
-      "frameHeight": 160,
-      "bytes": 3392
+      "frameWidth": 320,
+      "frameHeight": 200,
+      "bytes": 11272
     },
     {
       "id": "tile_jalan_cross",
@@ -350,12 +350,12 @@
       "category": "environment",
       "path": "assets/environment/tile_jalan_cross.webp",
       "masterPath": "assets_master/environment/tile_jalan_cross.png",
-      "width": 256,
-      "height": 160,
+      "width": 320,
+      "height": 200,
       "frames": 1,
-      "frameWidth": 256,
-      "frameHeight": 160,
-      "bytes": 5302
+      "frameWidth": 320,
+      "frameHeight": 200,
+      "bytes": 8666
     },
     {
       "id": "tile_jalan_ne",
@@ -363,12 +363,12 @@
       "category": "environment",
       "path": "assets/environment/tile_jalan_ne.webp",
       "masterPath": "assets_master/environment/tile_jalan_ne.png",
-      "width": 256,
-      "height": 160,
+      "width": 320,
+      "height": 200,
       "frames": 1,
-      "frameWidth": 256,
-      "frameHeight": 160,
-      "bytes": 4544
+      "frameWidth": 320,
+      "frameHeight": 200,
+      "bytes": 9698
     },
     {
       "id": "tile_jalan_nw",
@@ -376,12 +376,12 @@
       "category": "environment",
       "path": "assets/environment/tile_jalan_nw.webp",
       "masterPath": "assets_master/environment/tile_jalan_nw.png",
-      "width": 256,
-      "height": 160,
+      "width": 320,
+      "height": 200,
       "frames": 1,
-      "frameWidth": 256,
-      "frameHeight": 160,
-      "bytes": 5128
+      "frameWidth": 320,
+      "frameHeight": 200,
+      "bytes": 10208
     },
     {
       "id": "equip_bak_cuci",
@@ -394,7 +394,7 @@
       "frames": 1,
       "frameWidth": 256,
       "frameHeight": 256,
-      "bytes": 6614
+      "bytes": 8714
     },
     {
       "id": "equip_kompor_industri",
@@ -407,7 +407,7 @@
       "frames": 1,
       "frameWidth": 256,
       "frameHeight": 256,
-      "bytes": 8064
+      "bytes": 9192
     },
     {
       "id": "equip_kulkas_freezer",
@@ -420,7 +420,7 @@
       "frames": 1,
       "frameWidth": 256,
       "frameHeight": 256,
-      "bytes": 4558
+      "bytes": 5074
     },
     {
       "id": "equip_meja_stainless",
@@ -433,7 +433,7 @@
       "frames": 1,
       "frameWidth": 256,
       "frameHeight": 256,
-      "bytes": 7446
+      "bytes": 9124
     },
     {
       "id": "equip_penanak_nasi",
@@ -446,7 +446,7 @@
       "frames": 1,
       "frameWidth": 256,
       "frameHeight": 256,
-      "bytes": 4144
+      "bytes": 4700
     },
     {
       "id": "equip_rak_gudang",
@@ -459,7 +459,7 @@
       "frames": 1,
       "frameWidth": 256,
       "frameHeight": 256,
-      "bytes": 9556
+      "bytes": 12198
     },
     {
       "id": "equip_troli",
@@ -472,7 +472,7 @@
       "frames": 1,
       "frameWidth": 256,
       "frameHeight": 256,
-      "bytes": 10334
+      "bytes": 12346
     },
     {
       "id": "obj_bahan_pangan",
@@ -485,7 +485,7 @@
       "frames": 1,
       "frameWidth": 224,
       "frameHeight": 224,
-      "bytes": 5796
+      "bytes": 7128
     },
     {
       "id": "obj_makanan_matang",
@@ -498,7 +498,7 @@
       "frames": 1,
       "frameWidth": 224,
       "frameHeight": 224,
-      "bytes": 4552
+      "bytes": 6284
     },
     {
       "id": "obj_ompreng_isi",
@@ -511,7 +511,7 @@
       "frames": 1,
       "frameWidth": 224,
       "frameHeight": 224,
-      "bytes": 5304
+      "bytes": 6782
     },
     {
       "id": "obj_ompreng_kosong",
@@ -524,7 +524,7 @@
       "frames": 1,
       "frameWidth": 224,
       "frameHeight": 224,
-      "bytes": 7524
+      "bytes": 7332
     },
     {
       "id": "veh_mobil_mbg_ne",
@@ -537,7 +537,7 @@
       "frames": 1,
       "frameWidth": 320,
       "frameHeight": 240,
-      "bytes": 7548
+      "bytes": 10482
     },
     {
       "id": "veh_mobil_mbg_nw",
@@ -550,7 +550,7 @@
       "frames": 1,
       "frameWidth": 320,
       "frameHeight": 240,
-      "bytes": 7172
+      "bytes": 9960
     },
     {
       "id": "veh_mobil_mbg_se",
@@ -563,7 +563,7 @@
       "frames": 1,
       "frameWidth": 320,
       "frameHeight": 240,
-      "bytes": 7468
+      "bytes": 10932
     },
     {
       "id": "veh_mobil_mbg_sw",
@@ -576,7 +576,7 @@
       "frames": 1,
       "frameWidth": 320,
       "frameHeight": 240,
-      "bytes": 7848
+      "bytes": 10942
     },
     {
       "id": "veh_pemasok_ne",
@@ -589,7 +589,7 @@
       "frames": 1,
       "frameWidth": 320,
       "frameHeight": 240,
-      "bytes": 8294
+      "bytes": 10764
     },
     {
       "id": "veh_pemasok_nw",
@@ -602,7 +602,7 @@
       "frames": 1,
       "frameWidth": 320,
       "frameHeight": 240,
-      "bytes": 8464
+      "bytes": 10620
     },
     {
       "id": "veh_pemasok_se",
@@ -615,7 +615,7 @@
       "frames": 1,
       "frameWidth": 320,
       "frameHeight": 240,
-      "bytes": 8264
+      "bytes": 10612
     },
     {
       "id": "veh_pemasok_sw",
@@ -628,7 +628,7 @@
       "frames": 1,
       "frameWidth": 320,
       "frameHeight": 240,
-      "bytes": 8812
+      "bytes": 10876
     },
     {
       "id": "app_icon",
@@ -641,7 +641,7 @@
       "frames": 1,
       "frameWidth": 512,
       "frameHeight": 512,
-      "bytes": 44740
+      "bytes": 59672
     },
     {
       "id": "btn_primary",
@@ -836,7 +836,7 @@
       "frames": 1,
       "frameWidth": 96,
       "frameHeight": 96,
-      "bytes": 4686
+      "bytes": 4682
     },
     {
       "id": "icon_kulkas",
@@ -849,7 +849,7 @@
       "frames": 1,
       "frameWidth": 96,
       "frameHeight": 96,
-      "bytes": 3746
+      "bytes": 3716
     },
     {
       "id": "icon_meja",
@@ -862,7 +862,7 @@
       "frames": 1,
       "frameWidth": 96,
       "frameHeight": 96,
-      "bytes": 4428
+      "bytes": 4388
     },
     {
       "id": "icon_mobil_mbg",
@@ -875,7 +875,7 @@
       "frames": 1,
       "frameWidth": 96,
       "frameHeight": 96,
-      "bytes": 4190
+      "bytes": 4506
     },
     {
       "id": "icon_ompreng",
@@ -888,7 +888,7 @@
       "frames": 1,
       "frameWidth": 96,
       "frameHeight": 96,
-      "bytes": 3824
+      "bytes": 3890
     },
     {
       "id": "icon_penanak",
@@ -901,7 +901,7 @@
       "frames": 1,
       "frameWidth": 96,
       "frameHeight": 96,
-      "bytes": 3590
+      "bytes": 3688
     },
     {
       "id": "icon_rak",
@@ -914,7 +914,7 @@
       "frames": 1,
       "frameWidth": 96,
       "frameHeight": 96,
-      "bytes": 5060
+      "bytes": 5128
     },
     {
       "id": "icon_troli",
@@ -927,7 +927,7 @@
       "frames": 1,
       "frameWidth": 96,
       "frameHeight": 96,
-      "bytes": 5070
+      "bytes": 5210
     },
     {
       "id": "nav_dapur",
@@ -940,7 +940,7 @@
       "frames": 1,
       "frameWidth": 96,
       "frameHeight": 96,
-      "bytes": 3984
+      "bytes": 4384
     },
     {
       "id": "nav_distribusi",
@@ -953,7 +953,7 @@
       "frames": 1,
       "frameWidth": 96,
       "frameHeight": 96,
-      "bytes": 4164
+      "bytes": 4524
     },
     {
       "id": "nav_gudang",
@@ -966,7 +966,7 @@
       "frames": 1,
       "frameWidth": 96,
       "frameHeight": 96,
-      "bytes": 5016
+      "bytes": 5124
     },
     {
       "id": "nav_keuangan",
@@ -1005,7 +1005,7 @@
       "frames": 1,
       "frameWidth": 96,
       "frameHeight": 96,
-      "bytes": 3868
+      "bytes": 3940
     },
     {
       "id": "nav_pasar",
@@ -1018,7 +1018,7 @@
       "frames": 1,
       "frameWidth": 96,
       "frameHeight": 96,
-      "bytes": 4722
+      "bytes": 4970
     },
     {
       "id": "nav_pekerja",
@@ -1031,7 +1031,7 @@
       "frames": 1,
       "frameWidth": 96,
       "frameHeight": 96,
-      "bytes": 3390
+      "bytes": 3594
     },
     {
       "id": "nav_pengaturan",
@@ -1070,7 +1070,7 @@
       "frames": 1,
       "frameWidth": 96,
       "frameHeight": 96,
-      "bytes": 4206
+      "bytes": 4662
     },
     {
       "id": "status_aktif",
@@ -1135,7 +1135,7 @@
       "frames": 1,
       "frameWidth": 1280,
       "frameHeight": 720,
-      "bytes": 267048
+      "bytes": 267406
     },
     {
       "id": "logo_game",
@@ -1148,7 +1148,7 @@
       "frames": 1,
       "frameWidth": 768,
       "frameHeight": 285,
-      "bytes": 35970
+      "bytes": 37000
     },
     {
       "id": "main_menu_bg",
@@ -1161,7 +1161,7 @@
       "frames": 1,
       "frameWidth": 1280,
       "frameHeight": 720,
-      "bytes": 76490
+      "bytes": 286392
     },
     {
       "id": "panel_frame",
@@ -1187,7 +1187,7 @@
       "frames": 1,
       "frameWidth": 192,
       "frameHeight": 192,
-      "bytes": 4274
+      "bytes": 5464
     },
     {
       "id": "portrait_akuntan",
@@ -1200,7 +1200,7 @@
       "frames": 1,
       "frameWidth": 192,
       "frameHeight": 192,
-      "bytes": 4416
+      "bytes": 5124
     },
     {
       "id": "portrait_guru",
@@ -1213,7 +1213,7 @@
       "frames": 1,
       "frameWidth": 192,
       "frameHeight": 192,
-      "bytes": 4160
+      "bytes": 5292
     },
     {
       "id": "portrait_juru_masak",
@@ -1226,7 +1226,7 @@
       "frames": 1,
       "frameWidth": 192,
       "frameHeight": 192,
-      "bytes": 4404
+      "bytes": 5544
     },
     {
       "id": "portrait_kepala_sppg",
@@ -1239,7 +1239,7 @@
       "frames": 1,
       "frameWidth": 192,
       "frameHeight": 192,
-      "bytes": 3980
+      "bytes": 4930
     },
     {
       "id": "portrait_kurir",
@@ -1252,7 +1252,7 @@
       "frames": 1,
       "frameWidth": 192,
       "frameHeight": 192,
-      "bytes": 4554
+      "bytes": 5320
     },
     {
       "id": "portrait_pedagang",
@@ -1265,7 +1265,7 @@
       "frames": 1,
       "frameWidth": 192,
       "frameHeight": 192,
-      "bytes": 5204
+      "bytes": 5624
     },
     {
       "id": "portrait_petani",
@@ -1278,7 +1278,7 @@
       "frames": 1,
       "frameWidth": 192,
       "frameHeight": 192,
-      "bytes": 5304
+      "bytes": 5258
     },
     {
       "id": "portrait_petugas_pemorsian",
@@ -1291,7 +1291,7 @@
       "frames": 1,
       "frameWidth": 192,
       "frameHeight": 192,
-      "bytes": 3996
+      "bytes": 5030
     },
     {
       "id": "portrait_petugas_pencucian",
@@ -1304,7 +1304,7 @@
       "frames": 1,
       "frameWidth": 192,
       "frameHeight": 192,
-      "bytes": 4702
+      "bytes": 5286
     },
     {
       "id": "portrait_siswa",
@@ -1317,7 +1317,7 @@
       "frames": 1,
       "frameWidth": 192,
       "frameHeight": 192,
-      "bytes": 4372
+      "bytes": 5076
     },
     {
       "id": "portrait_sopir",
@@ -1330,7 +1330,7 @@
       "frames": 1,
       "frameWidth": 192,
       "frameHeight": 192,
-      "bytes": 4352
+      "bytes": 5504
     }
   ]
 }

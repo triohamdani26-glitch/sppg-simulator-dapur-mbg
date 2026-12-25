@@ -21,26 +21,26 @@ export class VisualTestScene extends Phaser.Scene {
   create() {
     const cx = 640;
     const cy = 360;
-    this.cameras.main.setBackgroundColor('#5c8a47');
+    this.cameras.main.setBackgroundColor('#5c8d40');
 
-    // 1. Isometric Courtyard & Road Grid
+    // 1. Isometric Lush Tropical Grass & Asphalt Road Grid
     for (let r = -3; r <= 3; r++) {
       for (let c = -4; c <= 4; c++) {
         const sx = cx + (c - r) * 118;
         const sy = cy + (c + r) * 59;
         const key = r === 2 ? 'tile_jalan_ne' : 'tile_courtyard';
-        this.add.image(sx, sy, key).setScale(1.06).setDepth(sy - 400);
+        this.add.image(sx, sy, key).setScale(0.86).setDepth(sy - 400);
       }
     }
 
     // 2. Surrounding Indonesian Neighborhood Buildings
-    this.add.image(cx + 420, cy - 130, 'building_sekolah_indonesia').setScale(0.76).setDepth(180);
-    this.add.image(cx - 455, cy + 125, 'building_pasar_tradisional').setScale(0.72).setDepth(420);
-    this.add.image(cx + 435, cy + 150, 'building_peternakan_kebun').setScale(0.72).setDepth(440);
-    this.add.image(cx - 430, cy - 165, 'building_permukiman').setScale(0.68).setDepth(140);
+    this.add.image(cx + 420, cy - 130, 'building_sekolah_indonesia').setScale(0.62).setDepth(180);
+    this.add.image(cx - 455, cy + 125, 'building_pasar_tradisional').setScale(0.58).setDepth(420);
+    this.add.image(cx + 435, cy + 150, 'building_peternakan_kebun').setScale(0.58).setDepth(440);
+    this.add.image(cx - 430, cy - 165, 'building_permukiman').setScale(0.56).setDepth(140);
 
     // 3. Centerpiece: SPPG Cutaway Building
-    this.add.image(cx - 20, cy - 35, 'sppg_building_cutaway').setScale(0.95).setDepth(260);
+    this.add.image(cx - 20, cy - 35, 'sppg_building_cutaway').setScale(0.74).setDepth(260);
 
     // 4. Modular Equipment Placed Inside the Cutaway Rooms (using sprite-batched Texture Atlas!)
     const placements: Array<[string, number, number, number]> = [

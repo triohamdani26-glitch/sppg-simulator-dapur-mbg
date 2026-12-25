@@ -101,8 +101,8 @@ export class GameScene extends Phaser.Scene {
     // 3. Selection Highlight Halo
     this.selectionRing = this.add.ellipse(0, 0, 74, 38, 0xfbbf24, 0.22).setStrokeStyle(3, 0xfbbf24, 0.95).setVisible(false).setDepth(295);
 
-    // 4. Day-Night Atmospheric Tint & Tropical Rain System
-    this.dayNightTint = this.add.rectangle(0, 0, 3000, 2000, 0x0f172a, 0).setOrigin(0).setScrollFactor(0).setDepth(820);
+    // 4. Day-Night Atmospheric Tint & Tropical Rain System (oversized so zoomed 20:9 never clips)
+    this.dayNightTint = this.add.rectangle(-2000, -1500, 6000, 4500, 0x0f172a, 0).setOrigin(0).setScrollFactor(0).setDepth(820);
     this.setupWeatherFX();
 
     // 5. Stage 6: Mobile Touch Camera & Gesture Controller
@@ -177,7 +177,8 @@ export class GameScene extends Phaser.Scene {
   }
 
   private buildWorldEnvironment() {
-    // 1. Isometric Courtyard & Road Grid
+    // 1. Isometric Lush Tropical Grass & Asphalt Road Grid (seamless Indonesian neighborhood)
+    this.cameras.main.setBackgroundColor('#5c8d40');
     for (let r = -4; r <= 4; r++) {
       for (let c = -5; c <= 5; c++) {
         const sx = WORLD_CX + (c - r) * 118;
@@ -186,7 +187,7 @@ export class GameScene extends Phaser.Scene {
         if (r === 2 && c === 2) key = 'tile_jalan_cross';
         else if (r === 2) key = 'tile_jalan_ne';
         else if (c === 2 && r >= 2) key = 'tile_jalan_nw';
-        this.add.image(sx, sy, key).setScale(1.06).setDepth(sy - 800);
+        this.add.image(sx, sy, key).setScale(0.86).setDepth(sy - 800);
       }
     }
 
@@ -196,19 +197,19 @@ export class GameScene extends Phaser.Scene {
     }> = [
       {
         id: 'sekolah', key: 'building_sekolah_indonesia', name: 'SDN Nusantara (Sekolah Penerima)',
-        desc: 'Sekolah tujuan distribusi ompreng MBG setiap hari.', x: WORLD_CX + 430, y: WORLD_CY - 125, sc: 0.78, depth: 185, drawer: 'distribusi',
+        desc: 'Sekolah tujuan distribusi ompreng MBG setiap hari.', x: WORLD_CX + 430, y: WORLD_CY - 125, sc: 0.64, depth: 185, drawer: 'distribusi',
       },
       {
         id: 'pasar', key: 'building_pasar_tradisional', name: 'Pasar Rakyat Tradisional',
-        desc: 'Pemasok daging ayam, bumbu, tahu tempe, dan susu lokal.', x: WORLD_CX - 460, y: WORLD_CY + 135, sc: 0.74, depth: 430, drawer: 'pasar',
+        desc: 'Pemasok daging ayam, bumbu, tahu tempe, dan susu lokal.', x: WORLD_CX - 460, y: WORLD_CY + 135, sc: 0.61, depth: 430, drawer: 'pasar',
       },
       {
         id: 'kebun', key: 'building_peternakan_kebun', name: 'Kebun & Peternakan Lokal',
-        desc: 'Sumber beras, telur, sayuran segar, dan buah lokal.', x: WORLD_CX + 445, y: WORLD_CY + 160, sc: 0.74, depth: 450, drawer: 'pasar',
+        desc: 'Sumber beras, telur, sayuran segar, dan buah lokal.', x: WORLD_CX + 445, y: WORLD_CY + 160, sc: 0.61, depth: 450, drawer: 'pasar',
       },
       {
         id: 'permukiman', key: 'building_permukiman', name: 'Permukiman Warga Sekitar',
-        desc: 'Tempat tinggal keluarga siswa & pekerja dapur SPPG.', x: WORLD_CX - 445, y: WORLD_CY - 165, sc: 0.7, depth: 145, drawer: 'pekerja',
+        desc: 'Tempat tinggal keluarga siswa & pekerja dapur SPPG.', x: WORLD_CX - 445, y: WORLD_CY - 165, sc: 0.58, depth: 145, drawer: 'pekerja',
       },
     ];
     for (const lm of landmarks) {
@@ -216,21 +217,25 @@ export class GameScene extends Phaser.Scene {
       this.clickableBuildings.push({ id: lm.id, name: lm.name, desc: lm.desc, x: lm.x, y: lm.y, r: 95, drawer: lm.drawer });
     }
 
-    // 3. Centerpiece: SPPG Cutaway Compound Building
-    this.add.image(WORLD_CX - 20, WORLD_CY - 35, 'sppg_building_cutaway').setScale(0.96).setDepth(260);
+    // 3. Centerpiece: High-Detail SPPG Cutaway Compound Building
+    this.add.image(WORLD_CX - 20, WORLD_CY - 35, 'sppg_building_cutaway').setScale(0.74).setDepth(260);
     // Decorative static food/tray props inside cutaway so kitchen immediately reads alive
     this.add.image(WORLD_CX - 148, WORLD_CY - 28, 'sppg_objects', 'obj_makanan_matang').setScale(0.32).setDepth(300 + (WORLD_CY - 28) * 0.5);
     this.add.image(WORLD_CX - 42, WORLD_CY + 44, 'sppg_objects', 'obj_ompreng_isi').setScale(0.28).setDepth(300 + (WORLD_CY + 44) * 0.5);
     this.add.image(WORLD_CX + 62, WORLD_CY - 42, 'sppg_objects', 'obj_bahan_pangan').setScale(0.34).setDepth(300 + (WORLD_CY - 42) * 0.5);
     this.add.image(WORLD_CX + 132, WORLD_CY + 46, 'sppg_objects', 'obj_ompreng_kosong').setScale(0.28).setDepth(300 + (WORLD_CY + 46) * 0.5);
 
-    // 4. Tropical Banana & Mango Trees
+    // 4. Lush Tropical Banana & Mango Trees framing the neighborhood
     const trees: Array<[string, number, number, number]> = [
-      ['prop_tree_banana', WORLD_CX - 320, WORLD_CY - 15, 0.56],
-      ['prop_tree_mango', WORLD_CX + 245, WORLD_CY - 175, 0.6],
-      ['prop_tree_banana', WORLD_CX + 255, WORLD_CY + 72, 0.54],
-      ['prop_tree_mango', WORLD_CX - 255, WORLD_CY - 215, 0.54],
-      ['prop_tree_banana', WORLD_CX + 585, WORLD_CY - 45, 0.52],
+      ['prop_tree_banana', WORLD_CX - 335, WORLD_CY - 18, 0.58],
+      ['prop_tree_mango', WORLD_CX + 255, WORLD_CY - 178, 0.62],
+      ['prop_tree_banana', WORLD_CX + 265, WORLD_CY + 78, 0.56],
+      ['prop_tree_mango', WORLD_CX - 260, WORLD_CY - 220, 0.58],
+      ['prop_tree_banana', WORLD_CX + 595, WORLD_CY - 42, 0.56],
+      ['prop_tree_mango', WORLD_CX - 590, WORLD_CY - 40, 0.58],
+      ['prop_tree_banana', WORLD_CX - 185, WORLD_CY + 245, 0.54],
+      ['prop_tree_mango', WORLD_CX + 245, WORLD_CY + 275, 0.56],
+      ['prop_tree_banana', WORLD_CX + 45, WORLD_CY - 285, 0.54],
     ];
     for (const [frame, x, y, sc] of trees) {
       this.add.image(x, y, 'sppg_objects', frame).setScale(sc).setDepth(280 + y * 0.45);

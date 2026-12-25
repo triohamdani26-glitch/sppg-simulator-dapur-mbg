@@ -1,0 +1,32 @@
+{
+  "name": "sppg-simulator-dapur-mbg",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "SPPG Simulator: Dapur MBG — Mobile-First 2.5D Isometric Tycoon Game (Android Landscape)",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host",
+    "assets:render": "node scripts/render_3d_assets.mjs",
+    "assets:optimize": "python3 scripts/process_assets.py",
+    "assets:all": "npm run assets:render && npm run assets:optimize",
+    "cap:sync": "npm run build && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/app": "^7.1.0",
+    "@capacitor/core": "^7.4.3",
+    "@capacitor/haptics": "^7.0.2",
+    "@capacitor/status-bar": "^7.0.3",
+    "phaser": "^3.88.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3",
+    "@types/three": "^0.174.0",
+    "playwright-core": "^1.51.1",
+    "three": "^0.174.0",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.2"
+  }
+}

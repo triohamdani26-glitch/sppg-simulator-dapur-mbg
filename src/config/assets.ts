@@ -1,0 +1,57 @@
+export const CHARACTER_IDS = [
+  'kepala_sppg',
+  'ahli_gizi',
+  'akuntan',
+  'juru_masak',
+  'petugas_pemorsian',
+  'petugas_pencucian',
+  'sopir',
+  'kurir',
+  'pedagang',
+  'petani',
+  'guru',
+  'siswa',
+] as const;
+
+export type CharacterId = (typeof CHARACTER_IDS)[number];
+
+export const ENVIRONMENT_KEYS = [
+  'sppg_building_cutaway',
+  'room_dapur_utama',
+  'room_gudang_pangan',
+  'room_pemorsian',
+  'room_pencucian',
+  'room_kantor_pengelola',
+  'building_pasar_tradisional',
+  'building_sekolah_indonesia',
+  'building_permukiman',
+  'building_peternakan_kebun',
+  'tile_jalan_ne',
+  'tile_jalan_nw',
+  'tile_jalan_cross',
+  'tile_courtyard',
+  'prop_tree_banana',
+  'prop_tree_mango',
+] as const;
+
+export const OBJECT_KEYS = [
+  'equip_kompor_industri',
+  'equip_penanak_nasi',
+  'equip_meja_stainless',
+  'equip_kulkas_freezer',
+  'equip_troli',
+  'equip_rak_gudang',
+  'equip_bak_cuci',
+  'obj_ompreng_kosong',
+  'obj_ompreng_isi',
+  'obj_bahan_pangan',
+  'obj_makanan_matang',
+  'veh_mobil_mbg_se',
+  'veh_mobil_mbg_sw',
+  'veh_mobil_mbg_nw',
+  'veh_mobil_mbg_ne',
+  'veh_pemasok_se',
+  'veh_pemasok_sw',
+  'veh_pemasok_nw',
+  'veh_pemasok_ne',
+] as const;

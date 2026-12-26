@@ -143,61 +143,24 @@ def generate_icons():
         d.ellipse([48, 48, 80, 80], fill=(30, 41, 59))
     draw_illustrated_icon(ICON_DIR / "nav_pengaturan.png", (71, 85, 105), (30, 41, 59), (148, 163, 184), draw_pengaturan)
 
-    # 3. Ingredient icons (8 Indonesian MBG staples, rich shaded illustrations)
-    def draw_beras(d):
-        d.rounded_rectangle([34, 38, 94, 102], radius=16, fill=(228, 213, 183), outline=(146, 116, 74), width=3)
-        d.polygon([(40, 38), (52, 22), (76, 22), (88, 38)], fill=(214, 194, 158), outline=(146, 116, 74))
-        d.rectangle([36, 60, 92, 74], fill=(200, 56, 48))
-        d.rectangle([36, 74, 92, 82], fill=(34, 139, 78))
-    draw_illustrated_icon(ICON_DIR / "food_beras.png", (110, 84, 52), (55, 40, 24), (245, 222, 179), draw_beras)
-
-    def draw_ayam(d):
-        d.ellipse([30, 42, 88, 90], fill=(194, 94, 26), outline=(124, 45, 18), width=3)
-        d.line([(80, 62), (102, 46)], fill=(248, 244, 232), width=12)
-        d.ellipse([96, 36, 110, 50], fill=(248, 244, 232))
-        d.ellipse([99, 44, 113, 58], fill=(248, 244, 232))
-        d.arc([40, 50, 74, 72], 200, 340, fill=(253, 186, 116), width=4)
-    draw_illustrated_icon(ICON_DIR / "food_ayam.png", (140, 54, 18), (68, 24, 10), (251, 146, 60), draw_ayam)
-
-    def draw_telur(d):
-        for ox, oy, col in [(-16, 6, (217, 166, 118)), (16, 6, (232, 186, 140)), (0, -10, (242, 204, 164))]:
-            d.ellipse([44 + ox, 36 + oy, 84 + ox, 88 + oy], fill=col, outline=(138, 92, 54), width=3)
-            d.ellipse([54 + ox, 46 + oy, 64 + ox, 58 + oy], fill=(255, 248, 240))
-    draw_illustrated_icon(ICON_DIR / "food_telur.png", (120, 86, 48), (58, 40, 22), (253, 224, 171), draw_telur)
-
-    def draw_sayur(d):
-        d.ellipse([30, 34, 78, 86], fill=(34, 197, 94), outline=(21, 128, 61), width=3)
-        d.ellipse([52, 28, 98, 80], fill=(74, 222, 128), outline=(22, 163, 74), width=3)
-        d.polygon([(46, 76), (82, 76), (68, 104), (58, 104)], fill=(220, 252, 231), outline=(22, 163, 74))
-    draw_illustrated_icon(ICON_DIR / "food_sayur.png", (20, 96, 50), (10, 48, 26), (74, 222, 128), draw_sayur)
-
-    def draw_tahu_tempe(d):
-        d.rounded_rectangle([26, 46, 74, 94], radius=8, fill=(254, 249, 195), outline=(180, 140, 60), width=3)
-        d.rounded_rectangle([54, 34, 102, 82], radius=8, fill=(217, 165, 92), outline=(120, 74, 28), width=3)
-        for sx, sy in [(64, 46), (78, 52), (88, 66), (68, 68), (82, 42)]:
-            d.ellipse([sx, sy, sx + 7, sy + 6], fill=(245, 222, 179))
-    draw_illustrated_icon(ICON_DIR / "food_tahu_tempe.png", (133, 88, 28), (64, 42, 12), (253, 224, 71), draw_tahu_tempe)
-
-    def draw_buah(d):
-        d.ellipse([30, 42, 86, 98], fill=(249, 115, 22), outline=(154, 52, 18), width=3)
-        d.ellipse([44, 52, 58, 66], fill=(254, 215, 170))
-        d.polygon([(58, 42), (76, 26), (92, 34), (70, 46)], fill=(34, 197, 94))
-        d.arc([62, 54, 104, 100], 290, 120, fill=(250, 204, 21), width=12)
-    draw_illustrated_icon(ICON_DIR / "food_buah.png", (154, 52, 18), (76, 24, 8), (251, 146, 60), draw_buah)
+    # 3. Ingredient icons (composited directly from our gorgeous illustrated Indonesian food & ingredient sprites!)
+    food_illus = [
+        ("food_beras", "illustrated/food_nasi_bowl.png", (110, 84, 52), (55, 40, 24), (245, 222, 179)),
+        ("food_ayam", "illustrated/food_ayam_goreng.png", (140, 54, 18), (68, 24, 10), (251, 146, 60)),
+        ("food_telur", "illustrated/food_telur_balado.png", (120, 62, 34), (58, 28, 16), (253, 224, 171)),
+        ("food_sayur", "illustrated/food_sayur_kangkung.png", (20, 96, 50), (10, 48, 26), (74, 222, 128)),
+        ("food_tahu_tempe", "illustrated/food_orek_tempe.png", (133, 72, 24), (64, 34, 10), (253, 224, 71)),
+        ("food_buah", "illustrated/food_semangka.png", (154, 42, 32), (76, 20, 14), (251, 146, 60)),
+        ("food_bumbu", "objects/obj_bahan_pangan.png", (127, 45, 29), (64, 22, 16), (248, 163, 113)),
+    ]
+    for name, rel, c1, c2, bd in food_illus:
+        composite_3d_icon(MASTER / rel, ICON_DIR / f"{name}.png", c1, c2, bd)
 
     def draw_susu(d):
         d.polygon([(44, 24), (84, 24), (92, 42), (36, 42)], fill=(56, 189, 248), outline=(12, 74, 110))
         d.rectangle([36, 42, 92, 102], fill=(248, 250, 252), outline=(14, 116, 144), width=3)
         d.rectangle([38, 62, 90, 84], fill=(14, 165, 233))
     draw_illustrated_icon(ICON_DIR / "food_susu.png", (12, 94, 148), (8, 47, 73), (125, 211, 252), draw_susu)
-
-    def draw_bumbu(d):
-        d.ellipse([30, 56, 98, 98], fill=(100, 116, 139), outline=(51, 65, 85), width=3)
-        d.ellipse([38, 52, 90, 74], fill=(203, 213, 225))
-        d.ellipse([44, 54, 62, 70], fill=(220, 38, 38))
-        d.ellipse([60, 54, 78, 70], fill=(234, 179, 8))
-        d.line([(68, 56), (92, 28)], fill=(148, 163, 184), width=10)
-    draw_illustrated_icon(ICON_DIR / "food_bumbu.png", (127, 29, 29), (64, 16, 16), (248, 113, 113), draw_bumbu)
 
     # 4. Worker Status & Achievement icons (8)
     def draw_star(d, color, outline):

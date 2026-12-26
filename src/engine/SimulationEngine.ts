@@ -173,13 +173,13 @@ export function createInitialState(slotId = 1): GameState {
       beras: 1, ayam: 1, telur: 1, sayur: 1, tahu_tempe: 1, buah: 1, susu: 1, bumbu: 1,
     },
     equipment: [
-      { uid: 'eq_kompor_1', type: 'equip_kompor_industri', room: 'dapur', x: cx - 175, y: cy - 108 },
-      { uid: 'eq_penanak_1', type: 'equip_penanak_nasi', room: 'dapur', x: cx - 238, y: cy - 72 },
-      { uid: 'eq_rak_1', type: 'equip_rak_gudang', room: 'gudang', x: cx + 18, y: cy - 122 },
-      { uid: 'eq_kulkas_1', type: 'equip_kulkas_freezer', room: 'gudang', x: cx + 92, y: cy - 92 },
-      { uid: 'eq_meja_1', type: 'equip_meja_stainless', room: 'pemorsian', x: cx - 105, y: cy + 12 },
-      { uid: 'eq_troli_1', type: 'equip_troli', room: 'pemorsian', x: cx + 18, y: cy + 56 },
-      { uid: 'eq_cuci_1', type: 'equip_bak_cuci', room: 'pencucian', x: cx + 92, y: cy + 10 },
+      { uid: 'eq_kompor_1', type: 'equip_kompor_industri', room: 'dapur', x: cx - 105, y: cy - 92 },
+      { uid: 'eq_penanak_1', type: 'equip_penanak_nasi', room: 'dapur', x: cx - 42, y: cy - 114 },
+      { uid: 'eq_rak_1', type: 'equip_rak_gudang', room: 'gudang', x: cx + 92, y: cy - 112 },
+      { uid: 'eq_kulkas_1', type: 'equip_kulkas_freezer', room: 'gudang', x: cx + 150, y: cy - 82 },
+      { uid: 'eq_meja_1', type: 'equip_meja_stainless', room: 'pemorsian', x: cx - 252, y: cy + 28 },
+      { uid: 'eq_troli_1', type: 'equip_troli', room: 'pemorsian', x: cx - 188, y: cy + 54 },
+      { uid: 'eq_cuci_1', type: 'equip_bak_cuci', room: 'pencucian', x: cx - 50, y: cy + 62 },
     ],
     staff: [
       { uid: 'st_kepala', role: 'kepala_sppg', name: 'Pak Hendra (Kepala)', shift: 'penuh', energy: 95, sick: false, room: 'kantor' },
@@ -532,12 +532,12 @@ export class SimulationEngine {
     this.state.money -= def.price;
     this.state.dayExpenses += def.price;
 
-    // Pick a clean non-overlapping visual spot inside the matching room!
+    // Pick a clean non-overlapping visual spot inside the matching illustrated SPPG room!
     const roomSlots: Record<PlacedEquipment['room'], Array<[number, number]>> = {
-      dapur: [[785, 432], [722, 468], [842, 412], [760, 495], [820, 455]],
-      gudang: [[978, 418], [1052, 448], [1015, 488], [942, 458], [1095, 475]],
-      pemorsian: [[855, 552], [918, 584], [978, 596], [812, 578], [888, 526]],
-      pencucian: [[1052, 550], [1092, 586], [1022, 575], [1120, 555]],
+      dapur: [[840, 418], [905, 400], [805, 448], [875, 442], [935, 430]],
+      gudang: [[1052, 414], [1114, 448], [1075, 472], [1022, 446], [1142, 468]],
+      pemorsian: [[722, 542], [788, 572], [685, 562], [752, 588], [712, 520]],
+      pencucian: [[904, 584], [952, 604], [878, 608], [928, 566]],
     };
     const candidates = roomSlots[def.room];
     const countInRoom = this.state.equipment.filter((e) => e.room === def.room).length;

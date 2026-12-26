@@ -39,12 +39,12 @@ const WORLD_CX = 960;
 const WORLD_CY = 540;
 
 const ROOM_ZONES: Record<StaffMember['room'], { x: number; y: number; rx: number; ry: number }> = {
-  dapur: { x: WORLD_CX - 185, y: WORLD_CY - 82, rx: 64, ry: 34 },
-  gudang: { x: WORLD_CX + 45, y: WORLD_CY - 82, rx: 66, ry: 36 },
-  pemorsian: { x: WORLD_CX - 92, y: WORLD_CY + 24, rx: 72, ry: 36 },
-  pencucian: { x: WORLD_CX + 96, y: WORLD_CY + 34, rx: 52, ry: 30 },
-  kantor: { x: WORLD_CX + 158, y: WORLD_CY - 12, rx: 38, ry: 26 },
-  kurir: { x: WORLD_CX - 28, y: WORLD_CY + 102, rx: 65, ry: 24 },
+  dapur: { x: WORLD_CX - 102, y: WORLD_CY - 96, rx: 58, ry: 28 },
+  gudang: { x: WORLD_CX + 112, y: WORLD_CY - 82, rx: 56, ry: 28 },
+  pemorsian: { x: WORLD_CX - 208, y: WORLD_CY + 24, rx: 56, ry: 26 },
+  pencucian: { x: WORLD_CX - 34, y: WORLD_CY + 72, rx: 46, ry: 24 },
+  kantor: { x: WORLD_CX + 188, y: WORLD_CY + 14, rx: 42, ry: 22 },
+  kurir: { x: WORLD_CX + 45, y: WORLD_CY + 128, rx: 58, ry: 20 },
 };
 
 export class GameScene extends Phaser.Scene {
@@ -217,13 +217,13 @@ export class GameScene extends Phaser.Scene {
       this.clickableBuildings.push({ id: lm.id, name: lm.name, desc: lm.desc, x: lm.x, y: lm.y, r: 95, drawer: lm.drawer });
     }
 
-    // 3. Centerpiece: High-Detail SPPG Cutaway Compound Building
-    this.add.image(WORLD_CX - 20, WORLD_CY - 35, 'sppg_building_cutaway').setScale(0.74).setDepth(260);
+    // 3. Centerpiece: High-Detail Illustrated SPPG Cutaway Compound Building
+    this.add.image(WORLD_CX - 12, WORLD_CY - 28, 'sppg_building_cutaway').setScale(0.76).setDepth(260);
     // Decorative static food/tray props inside cutaway so kitchen immediately reads alive
-    this.add.image(WORLD_CX - 148, WORLD_CY - 28, 'sppg_objects', 'obj_makanan_matang').setScale(0.32).setDepth(300 + (WORLD_CY - 28) * 0.5);
-    this.add.image(WORLD_CX - 42, WORLD_CY + 44, 'sppg_objects', 'obj_ompreng_isi').setScale(0.28).setDepth(300 + (WORLD_CY + 44) * 0.5);
-    this.add.image(WORLD_CX + 62, WORLD_CY - 42, 'sppg_objects', 'obj_bahan_pangan').setScale(0.34).setDepth(300 + (WORLD_CY - 42) * 0.5);
-    this.add.image(WORLD_CX + 132, WORLD_CY + 46, 'sppg_objects', 'obj_ompreng_kosong').setScale(0.28).setDepth(300 + (WORLD_CY + 46) * 0.5);
+    this.add.image(WORLD_CX - 165, WORLD_CY - 82, 'sppg_objects', 'obj_makanan_matang').setScale(0.30).setDepth(300 + (WORLD_CY - 82) * 0.5);
+    this.add.image(WORLD_CX - 220, WORLD_CY + 44, 'sppg_objects', 'obj_ompreng_isi').setScale(0.24).setDepth(300 + (WORLD_CY + 44) * 0.5);
+    this.add.image(WORLD_CX + 115, WORLD_CY - 55, 'sppg_objects', 'obj_bahan_pangan').setScale(0.32).setDepth(300 + (WORLD_CY - 55) * 0.5);
+    this.add.image(WORLD_CX - 15, WORLD_CY + 78, 'sppg_objects', 'obj_ompreng_kosong').setScale(0.24).setDepth(300 + (WORLD_CY + 78) * 0.5);
 
     // 4. Lush Tropical Banana & Mango Trees framing the neighborhood
     const trees: Array<[string, number, number, number]> = [
@@ -281,12 +281,12 @@ export class GameScene extends Phaser.Scene {
   }
 
   private spawnEquipmentSprite(eq: PlacedEquipment, popIn = false) {
-    const img = this.add.image(eq.x, eq.y, 'sppg_objects', eq.type).setScale(0.44).setDepth(300 + eq.y * 0.5);
+    const img = this.add.image(eq.x, eq.y, 'sppg_objects', eq.type).setScale(0.37).setDepth(300 + eq.y * 0.5);
     this.equipSprites.set(eq.uid, img);
 
     if (popIn) {
       img.setScale(0.1);
-      this.tweens.add({ targets: img, scale: 0.44, duration: 340, ease: 'Back.easeOut' });
+      this.tweens.add({ targets: img, scale: 0.37, duration: 340, ease: 'Back.easeOut' });
       this.spawnFloatingText(eq.x, eq.y - 26, '+ Peralatan Baru!', '#4ade80');
     }
 

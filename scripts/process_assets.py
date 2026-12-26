@@ -162,9 +162,10 @@ def main():
         orig_w, orig_h = im.size
         total_master_bytes += src.stat().st_size
 
-        # Skip raw concept art from runtime mobile bundle (keep in assets_master/concept/)
-        if category == "concept":
-            contact_entries.append((rel_no_ext, src))
+        # Skip raw concept & source illustrated sheets from runtime mobile bundle
+        if category in {"concept", "illustrated"}:
+            if category == "concept":
+                contact_entries.append((rel_no_ext, src))
             continue
 
         target_w, target_h = get_target_size(rel_no_ext, (orig_w, orig_h))
